@@ -1,5 +1,4 @@
 name: DevSecOps CI Pipeline (podinfo + k3d)
-
 on:
   push:
     branches: [ "main" ]
@@ -7,33 +6,42 @@ on:
     branches: [ "main" ]
 
 jobs:
-  devsecops-k3d-verify:
-    name: Build, Harden & Verify in k3d
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    # 1. Checkout текущего репозитория
+    - name: Checkout repository
+      uses: actions/checkout@v4
 
-      - name: Clone upstream podinfo & prepare workspace
-        run: |
-          git clone --depth 1 https://github.com/stefanprodan/podinfo /tmp/podinfo
-          cp -r security-overlay scripts /tmp/podinfo/
+    # 2. Клонирование внешнего репозитория и копирование файлов
+    - name: Clone external repo and copy files
+      run: |
+        git clone --depth 1 https://github.com/stefanprodan/podinfo.git /tmp/podinfo
+        cp -r security-overlay /tmp/podinfo/ || true
+        cp -r scripts /tmp/podinfo/ || true
 
-      - name: Set up k3d
-        uses: AbsaOSS/k3d-action@v2
-        with:
-          cluster-name: mycluster
-          args: >-
-            --agents 2
-            -p "8080:80@loadbalancer"
+    # 3. Установка kubectl (нужен для проверки нод)
+    - name: Install kubectl
+      uses: azure/setup-kubectl@v3
+      with:
+        version: 'latest'
 
-      - name: Run full DevSecOps CI verification script
-        working-directory: /tmp/podinfo
-        run: |
-          chmod +x scripts/ci-pipeline.sh
-          ./scripts/ci-pipeline.sh
+    # 4. Установка k3d и создание кластера
+    - name: Install k3d and create cluster
+      run: |
+        curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
+        k3d cluster create mycluster --agents 2 -p "8080:80@loadbalancer"
+        kubectl get nodes
 
-      - name: Cleanup k3d cluster
-        if: always()
-        run: k3d cluster delete mycluster
+    # 5. Запуск пайплайна
+    - name: Run CI pipeline script
+      run: |
+        cd /tmp/podinfo
+        chmod +x ./scripts/ci-pipeline.sh
+        ./scripts/ci-pipeline.sh
+
+    # 6. Удаление кластера (всегда, даже при падении)
+    - name: Delete k3d cluster
+      if: always()
+      run: k3d cluster delete mycluster || true
