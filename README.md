@@ -1,4 +1,4 @@
-# DevSecOps CI Pipeline for Kubernetes (`podinfo` + `k3d`)
+# DevSecOps CI Pipeline для Kubernetes (`podinfo` + `k3d`)
 
 Автоматизированный CI-пайплайн для сборки, аудита безопасности и интеграционного тестирования микросервиса в эфемерном кластере Kubernetes (`k3d`).
 
