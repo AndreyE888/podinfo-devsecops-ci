@@ -15,6 +15,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Clone upstream podinfo & prepare workspace
+        run: |
+          git clone --depth 1 https://github.com/stefanprodan/podinfo /tmp/podinfo
+          cp -r security-overlay scripts /tmp/podinfo/
+
       - name: Set up k3d
         uses: AbsaOSS/k3d-action@v2
         with:
@@ -23,10 +28,8 @@ jobs:
             --agents 2
             -p "8080:80@loadbalancer"
 
-      - name: Verify k3d cluster nodes
-        run: kubectl get nodes
-
       - name: Run full DevSecOps CI verification script
+        working-directory: /tmp/podinfo
         run: |
           chmod +x scripts/ci-pipeline.sh
           ./scripts/ci-pipeline.sh
