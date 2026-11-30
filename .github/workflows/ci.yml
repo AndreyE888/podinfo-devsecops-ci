@@ -1,0 +1,36 @@
+name: DevSecOps CI Pipeline (podinfo + k3d)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  devsecops-k3d-verify:
+    name: Build, Harden & Verify in k3d
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up k3d
+        uses: AbsaOSS/k3d-action@v2
+        with:
+          cluster-name: mycluster
+          args: >-
+            --agents 2
+            -p "8080:80@loadbalancer"
+
+      - name: Verify k3d cluster nodes
+        run: kubectl get nodes
+
+      - name: Run full DevSecOps CI verification script
+        run: |
+          chmod +x scripts/ci-pipeline.sh
+          ./scripts/ci-pipeline.sh
+
+      - name: Cleanup k3d cluster
+        if: always()
+        run: k3d cluster delete mycluster
