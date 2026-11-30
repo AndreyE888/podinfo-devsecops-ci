@@ -309,7 +309,7 @@ nano .github/workflows/ci.yml
 cat .github/workflows/ci.yml
 ```
 
-<img width="1029" height="1014" alt="image" src="https://github.com/user-attachments/assets/bc846466-0b6b-4feb-bbee-cc3e2421e830" />
+<img width="1124" height="1399" alt="image" src="https://github.com/user-attachments/assets/0808718e-a627-4c5c-a626-1d175eb10782" />
 
 Создан конфигурационный файл `.github/workflows/ci.yml`:
 *   **Триггеры (`on: push / pull_request`):** пайплайн запускается автоматически при изменении кода в основной ветке `main`.
