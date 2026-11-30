@@ -1,5 +1,4 @@
 name: DevSecOps CI Pipeline (podinfo + k3d)
-
 on:
   push:
     branches: [ "main" ]
